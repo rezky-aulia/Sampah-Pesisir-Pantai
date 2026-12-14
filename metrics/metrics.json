@@ -1,0 +1,91 @@
+{
+  "model": "YOLOv8s",
+  "weights": "best.pt",
+  "split": "test",
+  "imgsz": 640,
+  "num_images": 319,
+  "precision": 0.9307,
+  "recall": 0.8587,
+  "map50": 0.9154,
+  "map50_95": 0.7257,
+  "source": "Rata-rata 11 kelas dari metrik_per_kelas.csv (evaluasi data test)",
+  "per_class": [
+    {
+      "class_name": "Styrofoam_Box",
+      "precision": 0.981,
+      "recall": 0.969,
+      "map50": 0.988,
+      "map50_95": 0.882
+    },
+    {
+      "class_name": "Plastic_Buoy",
+      "precision": 0.94,
+      "recall": 0.94,
+      "map50": 0.985,
+      "map50_95": 0.855
+    },
+    {
+      "class_name": "Plastic_Buoy_China",
+      "precision": 0.986,
+      "recall": 0.978,
+      "map50": 0.985,
+      "map50_95": 0.797
+    },
+    {
+      "class_name": "Metal",
+      "precision": 0.951,
+      "recall": 0.951,
+      "map50": 0.979,
+      "map50_95": 0.736
+    },
+    {
+      "class_name": "Glass",
+      "precision": 0.97,
+      "recall": 0.932,
+      "map50": 0.973,
+      "map50_95": 0.734
+    },
+    {
+      "class_name": "Styrofoam_Buoy",
+      "precision": 0.947,
+      "recall": 0.938,
+      "map50": 0.971,
+      "map50_95": 0.859
+    },
+    {
+      "class_name": "Styrofoam_Piece",
+      "precision": 0.961,
+      "recall": 0.766,
+      "map50": 0.864,
+      "map50_95": 0.702
+    },
+    {
+      "class_name": "PET_Bottle",
+      "precision": 0.907,
+      "recall": 0.771,
+      "map50": 0.862,
+      "map50_95": 0.654
+    },
+    {
+      "class_name": "Net",
+      "precision": 0.84,
+      "recall": 0.712,
+      "map50": 0.827,
+      "map50_95": 0.589
+    },
+    {
+      "class_name": "Plastic_ETC",
+      "precision": 0.819,
+      "recall": 0.724,
+      "map50": 0.824,
+      "map50_95": 0.563
+    },
+    {
+      "class_name": "Rope",
+      "precision": 0.936,
+      "recall": 0.765,
+      "map50": 0.811,
+      "map50_95": 0.612
+    }
+  ]
+}

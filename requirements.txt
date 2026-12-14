@@ -1,0 +1,7 @@
+flask>=3.0
+ultralytics>=8.3
+pillow>=10.0
+python-dotenv>=1.0
+PyYAML>=6.0
+# Catatan: ultralytics otomatis memasang torch, torchvision, opencv-python, dan numpy.
+# Untuk GPU NVIDIA, pasang PyTorch CUDA lebih dulu sesuai https://pytorch.org/get-started/locally/

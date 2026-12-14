@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Coastal Waste AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <button class="sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Buka menu">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#2c8a72"/>
+        <path d="M6 36c8-10 18-12 27-6 6 4 11 4 17-1l8-6c-1 18-14 31-30 31C15 54 8 46 6 36z" fill="#e9f6f1" opacity=".95"/>
+        <path d="M10 42c8-6 17-6 24-1 7 5 14 4 21-2-3 11-13 19-24 19-9 0-17-6-21-16z" fill="#2c8a72"/>
+        <path d="M14 26c4-9 13-14 22-12 8 2 13 8 14 14-5-6-12-8-19-6-6 2-12 4-17 4z" fill="#e9f6f1"/>
+      </svg>
+      <div class="brand-name">COASTAL<br>WASTE AI</div>
+      <div class="brand-sub">YOLOv8 Detection<br>System</div>
+    </div>
+
+    <nav class="nav-list">
+      <a href="{{ url_for('pages.dashboard') }}" class="nav-item {% if request.endpoint == 'pages.dashboard' %}active{% endif %}">
+        <i class="bi bi-search"></i><span>Deteksi Sampah</span>
+      </a>
+      <a href="{{ url_for('pages.class_info') }}" class="nav-item {% if request.endpoint == 'pages.class_info' %}active{% endif %}">
+        <i class="bi bi-layers-fill"></i><span>Informasi Kelas</span>
+      </a>
+    </nav>
+
+    <!-- Metrik Evaluasi dipindahkan ke Sidebar -->
+    <div class="sidebar-metrics" id="metricsBox">
+      <div class="sidebar-metrics-title">Metrik Evaluasi</div>
+      <div class="sidebar-metrics-grid">
+        <div class="s-metric">
+          <i class="bi bi-bullseye"></i>
+          <div><span>Precision</span><strong id="mPrecision">–</strong></div>
+        </div>
+        <div class="s-metric">
+          <i class="bi bi-arrow-repeat"></i>
+          <div><span>Recall</span><strong id="mRecall">–</strong></div>
+        </div>
+        <div class="s-metric">
+          <i class="bi bi-bar-chart-fill"></i>
+          <div><span>mAP50</span><strong id="mMap50">–</strong></div>
+        </div>
+        <div class="s-metric">
+          <i class="bi bi-trophy-fill"></i>
+          <div><span>mAP50-95</span><strong id="mMap5095">–</strong></div>
+        </div>
+      </div>
+      <p class="sidebar-metrics-note" id="metricsNote">Memuat metrik…</p>
+    </div>
+
+    <div class="sidebar-foot">
+      <svg class="sidebar-waves" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 70c40-30 80-10 120 5s80 10 120-15v60H0z" fill="#245f4d" opacity=".7"/>
+        <path d="M0 92c45-25 85-5 125 8s75 5 115-12v32H0z" fill="#e3f1ec" opacity=".9"/>
+        <path d="M0 108c40-14 90-4 130 4s70 2 110-8v16H0z" fill="#2c8a72"/>
+      </svg>
+      <p class="mb-0">Implementasi Model<br>YOLOv8<br>Custom Dataset <i class="bi bi-leaf-fill"></i></p>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+  <script>
+    (function () {
+      var body = document.body;
+      var toggle = document.getElementById('sidebarToggle');
+      var backdrop = document.getElementById('sidebarBackdrop');
+      toggle.addEventListener('click', function () { body.classList.toggle('sidebar-open'); });
+      backdrop.addEventListener('click', function () { body.classList.remove('sidebar-open'); });
+
+      // Muat Metrik Evaluasi Model secara global di sidebar
+      fetch("{{ url_for('api.metrics') }}")
+        .then(function (r) { return r.json(); })
+        .then(function (m) {
+          var note = document.getElementById('metricsNote');
+          if (!m.available) { note.textContent = m.message; return; }
+          document.getElementById('mPrecision').textContent = m.precision.toFixed(3);
+          document.getElementById('mRecall').textContent = m.recall.toFixed(3);
+          document.getElementById('mMap50').textContent = m.map50.toFixed(3);
+          document.getElementById('mMap5095').textContent = m.map50_95.toFixed(3);
+          var parts = [];
+          if (m.meta && m.meta.split) parts.push("Data " + m.meta.split);
+          if (m.meta && m.meta.num_images) parts.push(m.meta.num_images + " gambar");
+          note.textContent = "Pengujian model" + (parts.length ? " · " + parts.join(" · ") : "");
+        })
+        .catch(function () {
+          document.getElementById('metricsNote').textContent = "Gagal memuat metrik.";
+        });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Informasi Kelas Sampah · Coastal Waste AI{% endblock %}
+
+{% block content %}
+<header class="banner" style="{{ banner_style }}">
+  <div class="banner-text">
+    <h1>Informasi Kelas Sampah</h1>
+    <p>Kenali 11 kategori objek sampah yang digunakan<br class="d-none d-md-inline"> dalam dataset kustom penelitian ini.</p>
+  </div>
+  <span class="banner-pill">{{ classes|length }} Kelas</span>
+  <svg class="banner-waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30c150-30 300 25 450 5s300-30 450-5 220 15 300 0v30H0z" fill="#ffffff" opacity=".35"/>
+    <path d="M0 42c180-22 330 18 500 4s330-24 700 2v12H0z" fill="#ffffff" opacity=".6"/>
+  </svg>
+</header>
+
+<section class="class-list mt-3">
+  {% for c in classes %}
+  <article class="class-row">
+    <div class="class-photo">
+      {% if c.has_image %}
+        <img src="{{ url_for('static', filename='img/classes/' ~ c.name ~ '.jpg') }}" alt="Contoh kelas {{ c.label }}" loading="lazy">
+      {% else %}
+        <span class="class-photo-empty"><i class="bi bi-image"></i>Belum ada gambar</span>
+      {% endif %}
+    </div>
+    <div class="class-card">
+      <span class="class-no">{{ c.no }}</span>
+      <div>
+        <h3>{{ c.label }}</h3>
+        <p>{{ c.description }}</p>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<aside class="info-box mt-3">
+  <i class="bi bi-lightbulb"></i>
+  <div>
+    <h3>Informasi Tambahan</h3>
+    <p>Deteksi sampah ini bertujuan untuk mendukung kegiatan monitoring lingkungan pesisir dan menjaga kelestarian ekosistem laut.</p>
+  </div>
+</aside>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Deteksi Sampah di Pesisir Pantai · Coastal Waste AI{% endblock %}
+
+{% block content %}
+<header class="banner" style="{{ banner_style }}">
+  <div class="banner-text">
+    <h1>Deteksi Sampah di<br>Pesisir Pantai</h1>
+    <p>Unggah citra dan temukan objek sampah<br class="d-none d-md-inline"> menggunakan model YOLOv8.</p>
+  </div>
+  <i class="bi bi-recycle banner-icon" aria-hidden="true"></i>
+  <svg class="banner-waves" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 30c150-30 300 25 450 5s300-30 450-5 220 15 300 0v30H0z" fill="#ffffff" opacity=".35"/>
+    <path d="M0 42c180-22 330 18 500 4s330-24 700 2v12H0z" fill="#ffffff" opacity=".6"/>
+  </svg>
+</header>
+
+<div id="systemAlert" class="alert alert-warning d-none mt-3 mb-0" role="alert"></div>
+
+<!-- Unggah gambar + pengaturan -->
+<section class="panel mt-3">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h2 class="panel-title"><i class="bi bi-cloud-arrow-up-fill"></i> Unggah Gambar</h2>
+      <p class="text-muted small mb-2">Drag and drop file di sini atau pilih file dari perangkat Anda</p>
+      <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
+        <i class="bi bi-cloud-arrow-up dropzone-icon"></i>
+        <span class="dropzone-main" id="dropzoneMain">Klik untuk mengunggah gambar</span>
+        <span class="dropzone-sub" id="dropzoneSub">JPG, JPEG, PNG (maks. {{ max_upload_mb }}MB)</span>
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+      </label>
+    </div>
+    <div class="col-lg-4 settings">
+      <h3 class="settings-title">Pengaturan</h3>
+      <label for="confRange" class="text-muted small">Confidence Threshold</label>
+      <div class="conf-row">
+        <input type="range" class="form-range" id="confRange"
+               min="{{ conf_min }}" max="{{ conf_max }}" step="{{ conf_step }}" value="{{ conf_default }}">
+        <output class="conf-value" id="confValue" for="confRange">{{ '%.2f'|format(conf_default) }}</output>
+      </div>
+      <p class="text-muted tiny mb-3">Hanya objek dengan confidence ≥ nilai ini yang ditampilkan. Setelah deteksi pertama, hasil diperbarui otomatis saat nilai diubah.</p>
+      <button class="btn btn-detect w-100" id="detectBtn" disabled>
+        <i class="bi bi-play-fill"></i> Mulai Deteksi
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Hasil deteksi + Informasi Deteksi Dinamis -->
+<section class="panel mt-3">
+  <h2 class="panel-title"><i class="bi bi-bar-chart-fill"></i> Hasil Deteksi</h2>
+  <div class="row g-3">
+    <div class="col-lg-9">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <figure class="img-card">
+            <figcaption>Gambar Asli</figcaption>
+            <div class="img-frame" id="originalFrame">
+              <span class="img-empty"><i class="bi bi-image"></i>Belum ada gambar</span>
+            </div>
+          </figure>
+        </div>
+        <div class="col-md-6">
+          <figure class="img-card">
+            <figcaption>Hasil Deteksi <span class="badge-count d-none" id="countBadge"></span></figcaption>
+            <div class="img-frame" id="resultFrame">
+              <span class="img-empty"><i class="bi bi-bounding-box"></i>Hasil muncul setelah deteksi</span>
+              <div class="loading d-none" id="loading">
+                <div class="spinner-border" role="status"></div>
+                <span>Mendeteksi…</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <p class="result-summary mt-2 mb-0" id="resultSummary"></p>
+    </div>
+
+    <!-- Kartu Informasi Deteksi (posisi bekas Metrik Evaluasi) -->
+    <div class="col-lg-3">
+      <div class="detect-info-card">
+        <div class="detect-info-header">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Informasi Deteksi</span>
+        </div>
+
+        <div class="detect-info-hero">
+          <strong id="infoTotalObj">0</strong>
+          <span>Objek Terdeteksi</span>
+        </div>
+
+        <hr class="detect-info-divider">
+
+        <ul class="detect-info-list" id="infoClassList">
+          <li class="detect-info-empty">Belum ada objek terdeteksi</li>
+        </ul>
+
+        <hr class="detect-info-divider mt-auto">
+
+        <div class="detect-info-conf">
+          <div class="conf-label">
+            <i class="bi bi-star-fill"></i>
+            <span>Rata-rata Confidence</span>
+          </div>
+          <strong id="infoAvgConf">–</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Distribusi + tabel -->
+<div class="row g-3 mt-0">
+  <div class="col-lg-5">
+    <section class="panel h-100">
+      <h2 class="panel-title"><i class="bi bi-pie-chart-fill"></i> Distribusi Deteksi</h2>
+      <div class="donut-wrap">
+        <div class="donut-canvas"><canvas id="distChart" aria-label="Distribusi deteksi per kelas" role="img"></canvas></div>
+        <ul class="donut-legend" id="distLegend"><li class="text-muted">Belum ada deteksi</li></ul>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel h-100">
+      <h2 class="panel-title"><i class="bi bi-list-ul"></i> Detail Hasil Deteksi</h2>
+      <div class="table-wrap">
+        <table class="table table-sm result-table mb-0">
+          <thead>
+            <tr>
+              <th>Kelas</th>
+              <th class="text-center" style="width: 38%;">Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody">
+            <tr><td colspan="2" class="text-center text-muted py-4">Belum ada hasil deteksi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toastZone" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script>
+  window.APP_CONFIG = {
+    maxUploadBytes: {{ max_upload_mb }} * 1024 * 1024,
+    classNames: {{ class_names|tojson }},
+    classLabels: {{ class_labels|tojson }},
+    apiDetect: "{{ url_for('api.detect') }}",
+    apiMetrics: "{{ url_for('api.metrics') }}",
+    apiHealth: "{{ url_for('api.health') }}"
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
