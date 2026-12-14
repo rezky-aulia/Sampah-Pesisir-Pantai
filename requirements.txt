@@ -1,4 +1,9 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+opencv-python-headless
 flask>=3.0
+gunicorn>=21.2
 ultralytics>=8.3
 pillow>=10.0
 python-dotenv>=1.0
